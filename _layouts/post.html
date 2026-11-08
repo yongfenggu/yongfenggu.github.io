@@ -1,0 +1,112 @@
+---
+layout: default
+---
+<section class="page-section">
+    <div class="container post-layout">
+        <aside class="post-toc" id="postToc" hidden>
+            <div class="post-toc-title">On this page</div>
+            <div class="post-toc-nav"></div>
+        </aside>
+        <article class="post">
+            <header class="post-header">
+                <a class="post-back" href="{{ '/blogs.html' | relative_url }}">&larr; 全部博客</a>
+                <h1 class="post-title">{{ page.title }}</h1>
+                <div class="post-meta">
+                    {%- if page.date %}<time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y-%m-%d' }}</time>{% endif %}
+                    {%- if page.published == false %}<span class="post-tag post-draft">草稿 · 仅本地可见</span>{% endif %}
+                    {%- for tag in page.tags %}<span class="post-tag">{{ tag }}</span>{% endfor %}
+                </div>
+            </header>
+            <div class="post-content">
+                {{ content }}
+            </div>
+
+            {%- assign post_url = page.url | absolute_url -%}
+            {%- assign year = page.date | date: "%Y" -%}
+            {%- assign cite_key = page.url | remove: "/blogs/" | remove: ".html" | remove: "/index" | replace: "/", "-" | slugify -%}
+            {%- capture bibtex -%}@article{{ "{" }}gu{{ year }}{{ cite_key }},
+  title   = "{{ page.title }}",
+  author  = "Gu, Yongfeng",
+  journal = "yongfenggu.github.io",
+  year    = "{{ year }}",
+  month   = "{{ page.date | date: '%b' }}",
+  url     = "{{ post_url }}"
+}{%- endcapture -%}
+            <section class="post-cite">
+                <div class="post-cite-label">Citation</div>
+                <div class="post-cite-block">
+                    <pre class="post-cite-bibtex"><code id="citeBibtex">{{ bibtex }}</code></pre>
+                    <button type="button" class="post-cite-copy" data-copy-target="citeBibtex" aria-label="复制 BibTeX">复制</button>
+                </div>
+            </section>
+        </article>
+    </div>
+</section>
+<script>
+    // 根据正文 h2/h3 自动生成侧边目录
+    (function () {
+        var content = document.querySelector('.post-content');
+        var toc = document.getElementById('postToc');
+        if (!content || !toc) return;
+        var headings = content.querySelectorAll('h2, h3, h4');
+        if (headings.length < 2) return;
+
+        var nav = toc.querySelector('.post-toc-nav');
+        var slugs = {};
+        var links = [];
+        headings.forEach(function (h) {
+            if (!h.id) {
+                var base = (h.textContent || '').trim().toLowerCase()
+                    .replace(/[^\w一-龥]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
+                var id = base, n = 1;
+                while (slugs[id]) { id = base + '-' + (++n); }
+                slugs[id] = true;
+                h.id = id;
+            } else {
+                slugs[h.id] = true;
+            }
+            var a = document.createElement('a');
+            a.href = '#' + h.id;
+            a.textContent = h.textContent;
+            a.className = 'post-toc-link toc-' + h.tagName.toLowerCase();
+            a.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.getElementById(h.id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+                history.replaceState(null, '', '#' + h.id);
+            });
+            nav.appendChild(a);
+            links.push({ el: h, link: a });
+        });
+        toc.hidden = false;
+
+        // 滚动时高亮当前小节
+        var ticking = false;
+        function onScroll() {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(function () {
+                var current = links[0];
+                for (var i = 0; i < links.length; i++) {
+                    if (links[i].el.getBoundingClientRect().top <= 90) current = links[i];
+                    else break;
+                }
+                links.forEach(function (x) { x.link.classList.toggle('active', x === current); });
+                ticking = false;
+            });
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    })();
+
+    document.querySelectorAll('.post-cite-copy').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var el = document.getElementById(btn.dataset.copyTarget);
+            if (!el) return;
+            navigator.clipboard.writeText(el.textContent).then(function () {
+                var old = btn.textContent;
+                btn.textContent = '已复制';
+                setTimeout(function () { btn.textContent = old; }, 1500);
+            });
+        });
+    });
+</script>

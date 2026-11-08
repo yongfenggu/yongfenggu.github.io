@@ -1,0 +1,29 @@
+# GitHub Pages 用内置 Jekyll 构建本站。
+# 只有带 front matter（--- 开头）的文件才会被 Jekyll 处理，
+# index.html / apps.html / pages/ 等没有 front matter 的文件按原样发布，不受影响。
+
+title: 古永丰
+author: Yongfeng Gu
+url: https://yongfenggu.github.io
+baseurl: ""
+lang: zh-CN
+timezone: Asia/Shanghai
+
+markdown: kramdown
+kramdown:
+  input: GFM
+highlighter: rouge
+
+# 本地预览相关的文件不发布
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - blogs/README.md
+
+# blogs/ 下所有 Markdown 自动套用文章模板，写博客时不需要再写 layout
+defaults:
+  - scope:
+      path: "blogs"
+    values:
+      layout: post

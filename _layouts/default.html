@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {%- if page.summary %}
+    <meta name="description" content="{{ page.summary | strip_html | escape }}">
+    {%- elsif page.description %}
+    <meta name="description" content="{{ page.description | escape }}">
+    {%- endif %}
+    <title>{{ page.title }} | 古永丰</title>
+    <link rel="icon" href="{{ '/assets/img/favicon.png' | relative_url }}" type="image/png">
+    <link rel="stylesheet" href="{{ '/assets/css/pages.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/blog.css' | relative_url }}">
+</head>
+<body>
+    <nav>
+        <div class="container nav-container">
+            <a href="{{ '/index.html' | relative_url }}" class="nav-brand">Wynn</a>
+            <div class="nav-actions">
+                <div class="nav-links" id="navLinks">
+                    <a href="{{ '/index.html' | relative_url }}" class="nav-link">Home</a>
+                    <a href="{{ '/blogs.html' | relative_url }}" class="nav-link active">Blogs</a>
+                    <a href="{{ '/apps.html' | relative_url }}" class="nav-link">Apps</a>
+                </div>
+                <button class="nav-toggle" id="navToggle" aria-label="Menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    {{ content }}
+
+    <footer>
+        <div class="container">
+            <p>&copy; <span class="year"></span> Yongfeng Gu</p>
+        </div>
+    </footer>
+    <script>document.querySelector('.year').textContent = new Date().getFullYear();</script>
+    <script>
+        const navToggle = document.getElementById('navToggle');
+        const navLinks = document.getElementById('navLinks');
+        navToggle.addEventListener('click', () => {
+            navToggle.classList.toggle('active');
+            navLinks.classList.toggle('open');
+        });
+    </script>
+</body>
+</html>

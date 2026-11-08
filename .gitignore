@@ -55,3 +55,11 @@ build/
 .env
 .env.local
 .env.*.local
+
+# Jekyll 本地预览
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+.bundle/
+vendor/

@@ -1,51 +1,37 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="古永丰的博客 - Blogs by Yongfeng Gu">
-    <title>博客 | 古永丰</title>
-    <link rel="icon" href="./assets/img/favicon.png" type="image/png">
-    <link rel="stylesheet" href="./assets/css/pages.css">
-</head>
-<body>
-    <nav>
-        <div class="container nav-container">
-            <a href="./index.html" class="nav-brand">Wynn</a>
-            <div class="nav-actions">
-                <div class="nav-links" id="navLinks">
-                    <a href="./index.html" class="nav-link">Home</a>
-                    <a href="./blogs.html" class="nav-link active">Blogs</a>
-                    <a href="./apps.html" class="nav-link">Apps</a>
+---
+layout: default
+title: 博客
+description: 古永丰的博客 - Blogs by Yongfeng Gu
+---
+{%- comment -%}
+自动收集 blogs/ 下所有 Markdown（单文件 xxx.md 或文件夹 xxx/index.md），按 date 倒序。
+格式规范见 blogs/README.md。
+{%- endcomment -%}
+{%- assign posts = site.pages | where_exp: "p", "p.path contains 'blogs/'" | where_exp: "p", "p.name != 'README.md'" | sort: "date" | reverse -%}
+<section class="page-section">
+    <div class="container">
+        {%- if posts.size == 0 %}
+        <div class="exp-block">
+            <div class="item-desc">敬请期待。</div>
+        </div>
+        {%- endif %}
+        {%- for post in posts %}
+        <div class="exp-block">
+            <a href="{{ post.url | relative_url }}" class="post-link">
+                <div class="exp-header-row">
+                    <div>
+                        <div class="item-title">{{ post.title }}</div>
+                        {%- if post.tags.size > 0 %}
+                        <div class="item-meta">{{ post.tags | join: " · " }}</div>
+                        {%- endif %}
+                    </div>
+                    <div class="item-date">{{ post.date | date: "%Y-%m-%d" }}</div>
                 </div>
-                <button class="nav-toggle" id="navToggle" aria-label="Menu">
-                    <span></span><span></span><span></span>
-                </button>
-            </div>
+                {%- if post.summary %}
+                <div class="item-desc">{{ post.summary }}</div>
+                {%- endif %}
+            </a>
         </div>
-    </nav>
-
-    <section class="page-section">
-        <div class="container">
-            <div class="exp-block">
-                <div class="item-desc">敬请期待。</div>
-            </div>
-        </div>
-    </section>
-
-    <footer>
-        <div class="container">
-            <p>&copy; <span class="year"></span> Yongfeng Gu</p>
-        </div>
-    </footer>
-    <script>document.querySelector('.year').textContent = new Date().getFullYear();</script>
-    <script>
-        const navToggle = document.getElementById('navToggle');
-        const navLinks = document.getElementById('navLinks');
-        navToggle.addEventListener('click', () => {
-            navToggle.classList.toggle('active');
-            navLinks.classList.toggle('open');
-        });
-    </script>
-</body>
-</html>
+        {%- endfor %}
+    </div>
+</section>
